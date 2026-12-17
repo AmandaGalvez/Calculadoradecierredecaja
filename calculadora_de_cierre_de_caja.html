@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Cierre de Caja</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    @media (max-width: 520px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.93rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.1rem 0;
+    }
+
+    .subhead {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--primary-dark);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.58rem 1rem;
+      border-radius: 7px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-danger-sm {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 0.25rem 0.55rem;
+      font-size: 0.8rem;
+      border-radius: 5px;
+    }
+
+    .btn-danger-sm:hover {
+      opacity: 0.85;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.94rem;
+      padding: 0.35rem 0;
+    }
+
+    .summary-item.total {
+      border-top: 1px solid var(--border);
+      padding-top: 0.7rem;
+      margin-top: 0.2rem;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .highlight-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-top: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .highlight-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.75rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-efectivo {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-transfer {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge-gasto {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #0f172a;
+      color: #fff;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 540px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .receipt-pre {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    @media print {
+      header, .no-print {
+        display: none !important;
+      }
+      .modal-backdrop {
+        position: static;
+        background: none;
+        display: block;
+      }
+      .modal {
+        box-shadow: none;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <span class="brand-badge">Caja</span>
+        <span>Calculadora de Cierre de Caja</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="calc-grid">
+      <!-- Panel izquierdo: Formularios -->
+      <div class="card">
+        <div class="subhead">1. Datos de la Jornada y Convenio</div>
+        <div class="form-row">
+          <div class="field">
+            <label for="doctorInput">Profesional (opcional)</label>
+            <input type="text" id="doctorInput" placeholder="Nombre del odontólogo">
+          </div>
+          <div class="field">
+            <label for="fechaInput">Fecha de cierre</label>
+            <input type="date" id="fechaInput">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="clinicaSelect">Clínica / Esquema de comisión</label>
+            <select id="clinicaSelect">
+              <option value="50-50">Convenio 50% Prof. / 50% Clínica</option>
+              <option value="40-60">Convenio 40% Prof. / 60% Clínica</option>
+              <option value="60-40">Convenio 60% Prof. / 40% Clínica</option>
+              <option value="custom">Convenio personalizado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="porcProfInput">% Profesional (el resto va a Clínica)</label>
+            <input type="number" id="porcProfInput" min="0" max="100" value="50">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="subhead">2. Registrar Ingreso por Paciente</div>
+        <div class="form-row">
+          <div class="field">
+            <label for="ingDescInput">Paciente o procedimiento</label>
+            <input type="text" id="ingDescInput" placeholder="Ej. Limpieza + Control">
+          </div>
+          <div class="field">
+            <label for="ingMontoInput">Monto ($ CLP)</label>
+            <input type="number" id="ingMontoInput" min="1" placeholder="Ej. 45000">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="ingMetodoSelect">Método de pago</label>
+            <select id="ingMetodoSelect">
+              <option value="efectivo">Efectivo</option>
+              <option value="transferencia">Transferencia electrónica</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content: flex-end;">
+            <button type="button" class="btn btn-primary" id="btnAddIngreso">+ Agregar ingreso</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="subhead">3. Registrar Gasto Operativo (Laboratorio / Insumos)</div>
+        <div class="form-row">
+          <div class="field">
+            <label for="gasDescInput">Descripción del gasto</label>
+            <input type="text" id="gasDescInput" placeholder="Ej. Laboratorio dental">
+          </div>
+          <div class="field">
+            <label for="gasMontoInput">Monto ($ CLP)</label>
+            <input type="number" id="gasMontoInput" min="1" placeholder="Ej. 15000">
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline" id="btnAddGasto">+ Agregar gasto</button>
+      </div>
+
+      <!-- Panel derecho: Resumen -->
+      <div class="card">
+        <div class="subhead">Resumen de Cuadratura Diaria</div>
+        <div class="summary-list">
+          <div class="summary-item">
+            <span>Ingresos en Efectivo</span>
+            <strong id="resEfectivo">$0</strong>
+          </div>
+          <div class="summary-item">
+            <span>Ingresos por Transferencia</span>
+            <strong id="resTransfer">$0</strong>
+          </div>
+          <div class="summary-item total">
+            <span>Total Ingresos Brutos</span>
+            <span id="resBruto">$0</span>
+          </div>
+          <div class="summary-item">
+            <span>(-) Gastos / Laboratorios</span>
+            <strong id="resGastos" style="color: var(--danger);">-$0</strong>
+          </div>
+          <div class="summary-item total">
+            <span>(=) Monto Neto a Repartir</span>
+            <span id="resNeto">$0</span>
+          </div>
+        </div>
+
+        <div class="highlight-box">
+          <div class="highlight-row">
+            <span id="labelProf">Ganancia Odontólogo (50%)</span>
+            <span id="resProf">$0</span>
+          </div>
+          <div class="highlight-row">
+            <span id="labelClinica">Comisión Clínica (50%)</span>
+            <span id="resClinica">$0</span>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn btn-primary" id="btnComprobante">Generar Comprobante</button>
+          <button type="button" class="btn btn-outline" id="btnLimpiar">Limpiar jornada</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de movimientos -->
+    <div class="card" style="margin-top: 1.25rem;">
+      <div class="subhead" style="margin-bottom: 0.25rem;">Detalle de Movimientos de la Jornada</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Descripción</th>
+              <th>Monto</th>
+              <th class="no-print">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="movimientosBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Comprobante -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size: 1.05rem;">Comprobante Digital de Cuadratura</h3>
+        <button type="button" class="btn btn-outline" id="btnCerrarModal" style="padding: 0.3rem 0.65rem;">Cerrar</button>
+      </div>
+      <pre class="receipt-pre" id="receiptText"></pre>
+      <div class="actions-row no-print">
+        <button type="button" class="btn btn-primary" id="btnCopiarComprobante">Copiar texto</button>
+        <button type="button" class="btn btn-outline" id="btnImprimirComprobante">Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const state = {
+        movimientos: [
+          { id: 1, tipo: "efectivo", desc: "Paciente 1 - Destartraje y profilaxis", monto: 35000 },
+          { id: 2, tipo: "transferencia", desc: "Paciente 2 - Restauración resina", monto: 55000 },
+          { id: 3, tipo: "gasto", desc: "Laboratorio dental (modelo)", monto: 12000 }
+        ],
+        nextId: 4
+      };
+
+      const fechaInput = document.getElementById("fechaInput");
+      const doctorInput = document.getElementById("doctorInput");
+      const clinicaSelect = document.getElementById("clinicaSelect");
+      const porcProfInput = document.getElementById("porcProfInput");
+
+      const ingDescInput = document.getElementById("ingDescInput");
+      const ingMontoInput = document.getElementById("ingMontoInput");
+      const ingMetodoSelect = document.getElementById("ingMetodoSelect");
+      const gasDescInput = document.getElementById("gasDescInput");
+      const gasMontoInput = document.getElementById("gasMontoInput");
+
+      const resEfectivo = document.getElementById("resEfectivo");
+      const resTransfer = document.getElementById("resTransfer");
+      const resBruto = document.getElementById("resBruto");
+      const resGastos = document.getElementById("resGastos");
+      const resNeto = document.getElementById("resNeto");
+      const resProf = document.getElementById("resProf");
+      const resClinica = document.getElementById("resClinica");
+      const labelProf = document.getElementById("labelProf");
+      const labelClinica = document.getElementById("labelClinica");
+      const movimientosBody = document.getElementById("movimientosBody");
+
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const receiptText = document.getElementById("receiptText");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2400);
+      }
+
+      function formatCLP(valor) {
+        return "$" + Math.round(valor).toLocaleString("es-CL");
+      }
+
+      function getPorcentajeProf() {
+        let p = Number(porcProfInput.value);
+        if (!Number.isFinite(p) || p < 0) p = 0;
+        if (p > 100) p = 100;
+        return p;
+      }
+
+      function calcularResumen() {
+        let efectivo = 0;
+        let transfer = 0;
+        let gastos = 0;
+
+        for (const m of state.movimientos) {
+          if (m.tipo === "efectivo") efectivo += m.monto;
+          else if (m.tipo === "transferencia") transfer += m.monto;
+          else if (m.tipo === "gasto") gastos += m.monto;
+        }
+
+        const bruto = efectivo + transfer;
+        const neto = Math.max(0, bruto - gastos);
+        const porcProf = getPorcentajeProf();
+        const porcClinica = 100 - porcProf;
+        const gananciaProf = Math.round(neto * (porcProf / 100));
+        const comisionClinica = neto - gananciaProf;
+
+        return { efectivo, transfer, bruto, gastos, neto, porcProf, porcClinica, gananciaProf, comisionClinica };
+      }
+
+      function render() {
+        const r = calcularResumen();
+        resEfectivo.textContent = formatCLP(r.efectivo);
+        resTransfer.textContent = formatCLP(r.transfer);
+        resBruto.textContent = formatCLP(r.bruto);
+        resGastos.textContent = "-" + formatCLP(r.gastos);
+        resNeto.textContent = formatCLP(r.neto);
+        labelProf.textContent = `Ganancia Odontólogo (${r.porcProf}%)`;
+        labelClinica.textContent = `Comisión Clínica (${r.porcClinica}%)`;
+        resProf.textContent = formatCLP(r.gananciaProf);
+        resClinica.textContent = formatCLP(r.comisionClinica);
+
+        movimientosBody.innerHTML = "";
+        if (state.movimientos.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.style.textAlign = "center";
+          td.style.color = "#64748b";
+          td.textContent = "No hay movimientos registrados en esta jornada.";
+          tr.appendChild(td);
+          movimientosBody.appendChild(tr);
+          return;
+        }
+
+        for (const m of state.movimientos) {
+          const tr = document.createElement("tr");
+
+          const tdTipo = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "badge " + (
+            m.tipo === "efectivo" ? "badge-efectivo" :
+            m.tipo === "transferencia" ? "badge-transfer" : "badge-gasto"
+          );
+          badge.textContent =
+            m.tipo === "efectivo" ? "Efectivo" :
+            m.tipo === "transferencia" ? "Transferencia" : "Gasto";
+          tdTipo.appendChild(badge);
+
+          const tdDesc = document.createElement("td");
+          tdDesc.textContent = m.desc;
+
+          const tdMonto = document.createElement("td");
+          tdMonto.style.fontWeight = "600";
+          tdMonto.textContent = (m.tipo === "gasto" ? "-" : "") + formatCLP(m.monto);
+
+          const tdAccion = document.createElement("td");
+          tdAccion.className = "no-print";
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "btn btn-danger-sm";
+          btnDel.textContent = "Eliminar";
+          btnDel.addEventListener("click", () => {
+            state.movimientos = state.movimientos.filter(item => item.id !== m.id);
+            render();
+            showToast("Movimiento eliminado");
+          });
+          tdAccion.appendChild(btnDel);
+
+          tr.appendChild(tdTipo);
+          tr.appendChild(tdDesc);
+          tr.appendChild(tdMonto);
+          tr.appendChild(tdAccion);
+          movimientosBody.appendChild(tr);
+        }
+      }
+
+      clinicaSelect.addEventListener("change", () => {
+        const val = clinicaSelect.value;
+        if (val === "50-50") porcProfInput.value = 50;
+        else if (val === "40-60") porcProfInput.value = 40;
+        else if (val === "60-40") porcProfInput.value = 60;
+        render();
+      });
+
+      porcProfInput.addEventListener("input", () => {
+        clinicaSelect.value = "custom";
+        render();
+      });
+
+      document.getElementById("btnAddIngreso").addEventListener("click", () => {
+        const desc = ingDescInput.value.trim();
+        const monto = Number(ingMontoInput.value);
+        const metodo = ingMetodoSelect.value;
+
+        if (!desc || !Number.isFinite(monto) || monto <= 0) {
+          showToast("Ingresa una descripción y un monto válido.");
+          return;
+        }
+
+        state.movimientos.push({
+          id: state.nextId++,
+          tipo: metodo,
+          desc,
+          monto
+        });
+        ingDescInput.value = "";
+        ingMontoInput.value = "";
+        render();
+        showToast("Ingreso agregado");
+      });
+
+      document.getElementById("btnAddGasto").addEventListener("click", () => {
+        const desc = gasDescInput.value.trim();
+        const monto = Number(gasMontoInput.value);
+
+        if (!desc || !Number.isFinite(monto) || monto <= 0) {
+          showToast("Ingresa una descripción y un monto válido para el gasto.");
+          return;
+        }
+
+        state.movimientos.push({
+          id: state.nextId++,
+          tipo: "gasto",
+          desc,
+          monto
+        });
+        gasDescInput.value = "";
+        gasMontoInput.value = "";
+        render();
+        showToast("Gasto descontado");
+      });
+
+      document.getElementById("btnLimpiar").addEventListener("click", () => {
+        state.movimientos = [];
+        render();
+        showToast("Jornada limpiada");
+      });
+
+      document.getElementById("btnComprobante").addEventListener("click", () => {
+        const r = calcularResumen();
+        const clinicaTexto = clinicaSelect.options[clinicaSelect.selectedIndex].text;
+        const fecha = fechaInput.value || "Sin fecha";
+        const doctor = doctorInput.value.trim() || "Odontólogo";
+
+        const detalleLineas = state.movimientos.length
+          ? state.movimientos.map(m =>
+              `- [${m.tipo.toUpperCase()}] ${m.desc}: ${m.tipo === "gasto" ? "-" : ""}${formatCLP(m.monto)}`
+            ).join("\n")
+          : "- Sin movimientos registrados";
+
+        receiptText.textContent =
+`COMPROBANTE DE CUADRATURA DIARIA
+========================================
+Fecha:        ${fecha}
+Profesional:  ${doctor}
+Convenio:     ${clinicaTexto}
+
+RESUMEN FINANCIERO
+----------------------------------------
+Efectivo:               ${formatCLP(r.efectivo)}
+Transferencias:         ${formatCLP(r.transfer)}
+Total Ingresos Brutos:  ${formatCLP(r.bruto)}
+(-) Gastos/Laboratorios:-${formatCLP(r.gastos)}
+(=) Neto a Repartir:    ${formatCLP(r.neto)}
+
+LIQUIDACIÓN (${r.porcProf}% / ${r.porcClinica}%)
+----------------------------------------
+Ganancia Odontólogo:    ${formatCLP(r.gananciaProf)}
+Comisión Clínica:       ${formatCLP(r.comisionClinica)}
+
+DETALLE DE MOVIMIENTOS
+----------------------------------------
+${detalleLineas}`;
+
+        modalBackdrop.classList.add("open");
+      });
+
+      document.getElementById("btnCerrarModal").addEventListener("click", () => {
+        modalBackdrop.classList.remove("open");
+      });
+
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+      });
+
+      document.getElementById("btnCopiarComprobante").addEventListener("click", () => {
+        const text = receiptText.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast("Comprobante copiado al portapapeles");
+          }).catch(() => {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Comprobante copiado");
+        } catch (err) {
+          showToast("No se pudo copiar automáticamente");
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById("btnImprimirComprobante").addEventListener("click", () => {
+        window.print();
+      });
+
+      const hoy = new Date();
+      const yyyy = hoy.getFullYear();
+      const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+      const dd = String(hoy.getDate()).padStart(2, "0");
+      fechaInput.value = `${yyyy}-${mm}-${dd}`;
+
+      render();
+    })();
+  </script>
+</body>
+</html>
